@@ -1,0 +1,11 @@
+import { saveScore } from '../app.js';
+export function minesweeper(show){
+ const N=9,M=10;let mines=new Set(),open=new Set(),flags=new Set(),ended=false;
+ show(`<h2>Сапёр</h2><div class="control-row"><select class="input difficulty" style="width:auto"><option value="10">Лёгкий · 10 мин</option><option value="15">Средний · 15 мин</option><option value="20">Сложный · 20 мин</option></select><button class="secondary reset">Новая игра</button></div><p class="muted mine-status">Открой все безопасные клетки. Долгое нажатие ставит флажок.</p><div class="board mine"></div>`);
+ const grid=document.querySelector('.mine'),msg=document.querySelector('.mine-status'),pick=document.querySelector('.difficulty');
+ function init(){mines=new Set();open=new Set();flags=new Set();ended=false;while(mines.size<Number(pick.value)){let i=Math.floor(Math.random()*N*N);mines.add(i);}draw();}
+ function around(i){let x=i%N,y=Math.floor(i/N),n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let xx=x+dx,yy=y+dy;if(xx>=0&&xx<N&&yy>=0&&yy<N&&mines.has(yy*N+xx))n++;}return n;}
+ function reveal(i){if(ended||flags.has(i)||open.has(i))return;open.add(i);if(mines.has(i)){ended=true;msg.textContent='Бум! Попробуй ещё раз';saveScore('minesweeper',open.size-1);}else if(around(i)===0){let x=i%N,y=Math.floor(i/N);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let xx=x+dx,yy=y+dy;if(xx>=0&&xx<N&&yy>=0&&yy<N)reveal(yy*N+xx);}}if(open.size===N*N-mines.size){ended=true;msg.textContent='Победа! Поле очищено 🎉';saveScore('minesweeper',open.size);}draw();}
+ function draw(){grid.innerHTML='';for(let i=0;i<N*N;i++){let b=document.createElement('button');b.className=open.has(i)?'open':'';b.textContent=flags.has(i)?'🚩':open.has(i)?(mines.has(i)?'💣':(around(i)||'')):'';b.style.color=['','#60c8ec','#6bd09b','#f78e81','#b098ff'][around(i)]||'#f1d56c';b.onclick=()=>reveal(i);b.oncontextmenu=e=>{e.preventDefault();if(!ended&&!open.has(i)){flags.has(i)?flags.delete(i):flags.add(i);draw();}};let timer;b.ontouchstart=()=>timer=setTimeout(()=>{if(!open.has(i)){flags.has(i)?flags.delete(i):flags.add(i);draw();}},450);b.ontouchend=()=>clearTimeout(timer);grid.append(b);}}
+ document.querySelector('.reset').onclick=init;pick.onchange=init;init();
+}

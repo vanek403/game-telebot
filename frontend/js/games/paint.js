@@ -1,0 +1,13 @@
+import { saveScore } from '../app.js';
+export function paint(show){
+ show(`<h2>Paint</h2><canvas class="game-canvas paint-canvas" width="900" height="600" style="background:#fff;touch-action:none"></canvas><div class="control-row"><label>Цвет <input type="color" class="color" value="#242638"></label><label>Толщина <input type="range" class="size" min="1" max="45" value="7"></label><span class="muted swatch"></span></div><div class="control-row"><label>R <input class="input rgb" data-c="0" type="number" min="0" max="255" value="36" style="width:75px"></label><label>G <input class="input rgb" data-c="1" type="number" min="0" max="255" value="38" style="width:75px"></label><label>B <input class="input rgb" data-c="2" type="number" min="0" max="255" value="56" style="width:75px"></label></div><div class="control-row"><button class="secondary eraser">Ластик</button><button class="secondary clear">Очистить</button><button class="action save">Сохранить PNG</button></div>`);
+ const canvas=document.querySelector('.paint-canvas'),ctx=canvas.getContext('2d'),color=document.querySelector('.color'),size=document.querySelector('.size'),rgb=[...document.querySelectorAll('.rgb')],swatch=document.querySelector('.swatch');let drawing=false,erase=false;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+ function coords(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
+ canvas.onpointerdown=e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const p=coords(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+0.1,p.y+0.1);ctx.strokeStyle=erase?'#fff':color.value;ctx.lineWidth=Number(size.value);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();};
+ canvas.onpointermove=e=>{if(!drawing)return;let p=coords(e);ctx.lineTo(p.x,p.y);ctx.stroke();};canvas.onpointerup=()=>drawing=false;canvas.onpointercancel=()=>drawing=false;
+ color.oninput=()=>{erase=false;rgb.forEach((el,i)=>el.value=parseInt(color.value.slice(1+i*2,3+i*2),16));swatch.textContent=color.value;swatch.style.color=color.value;};
+ rgb.forEach(el=>el.oninput=()=>{const v=rgb.map(x=>Math.max(0,Math.min(255,Number(x.value)||0)).toString(16).padStart(2,'0')).join('');color.value='#'+v;swatch.textContent=color.value;});
+ document.querySelector('.eraser').onclick=()=>erase=!erase;document.querySelector('.clear').onclick=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);};
+ document.querySelector('.save').onclick=()=>{let a=document.createElement('a');a.download='arcade-drawing.png';a.href=canvas.toDataURL('image/png');a.click();saveScore('paint',1);};
+}
