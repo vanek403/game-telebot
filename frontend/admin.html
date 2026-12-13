@@ -1,1 +1,47 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arcade — админ-панель</title><link rel="stylesheet" href="/static/css/style.css"></head><body><main style="padding-top:25px"><p class="eyebrow">ARCADE / CONTROL</p><h1>Админ-панель</h1><p class="muted">Вход проверяется сервером по Telegram ID и ADMIN_ID.</p><section id="stats" class="plan-strip">Загрузка статистики…</section><div class="section-title"><h3>Пользователи</h3></div><div class="control-row"><input id="search" class="input" placeholder="Telegram ID"><button id="find" class="action">Найти</button></div><div id="users"></div><div class="section-title"><h3>Последние платежи</h3></div><div id="payments"></div><p id="error" class="muted"></p></main><script src="https://telegram.org/js/telegram-web-app.js"></script><script type="module" src="/static/js/admin.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#10121b">
+  <title>Arcade — админ-панель</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="admin-page">
+  <main class="admin-main">
+    <header class="admin-header">
+      <a class="admin-back" href="/" aria-label="На главную">‹</a>
+      <div><p class="eyebrow">ARCADE / CONTROL</p><h1>Панель управления</h1></div>
+      <span class="admin-badge" aria-hidden="true">✦</span>
+    </header>
+
+    <section class="admin-intro">
+      <div class="admin-intro-icon">🎮</div>
+      <div><h2>Всё под контролем</h2><p>Пользователи, тарифы и активность</p></div>
+    </section>
+
+    <section aria-label="Общая статистика">
+      <div class="admin-section-heading"><div><p class="eyebrow">СЕЙЧАС</p><h2>Статистика</h2></div><span class="live-dot">Онлайн</span></div>
+      <div id="stats" class="admin-stats"><div class="admin-stat loading">Загружаем данные…</div></div>
+    </section>
+
+    <section class="admin-section">
+      <div class="admin-section-heading"><div><p class="eyebrow">АККАУНТЫ</p><h2>Пользователи</h2></div><span id="userCount" class="admin-count"></span></div>
+      <form id="searchForm" class="admin-search">
+        <span aria-hidden="true">⌕</span><input id="search" class="input" inputmode="numeric" placeholder="Найти по Telegram ID" aria-label="Telegram ID">
+        <button id="find" class="action" type="submit">Найти</button>
+      </form>
+      <div id="users" class="admin-users"><div class="admin-empty">Загружаем пользователей…</div></div>
+    </section>
+
+    <section class="admin-section admin-payments-section">
+      <div class="admin-section-heading"><div><p class="eyebrow">ИСТОРИЯ</p><h2>Последние платежи</h2></div><span class="admin-count">⭐</span></div>
+      <div id="payments" class="admin-payments"></div>
+    </section>
+    <p id="error" class="admin-error" role="status"></p>
+    <p class="admin-footer">Доступ защищён проверкой Telegram</p>
+  </main>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script type="module" src="/static/js/admin.js"></script>
+</body>
+</html>
