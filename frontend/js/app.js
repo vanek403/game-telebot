@@ -13,7 +13,8 @@ export async function downloadPng(dataUrl){
   const {url,file_name}=await api('/exports/png',{method:'POST',body:JSON.stringify({data_url:dataUrl})});
   const absoluteUrl=new URL(url,location.href).href;
   if(typeof tg?.downloadFile==='function'){
-    return new Promise((resolve,reject)=>{try{tg.downloadFile({url:absoluteUrl,file_name},accepted=>resolve(Boolean(accepted)));}catch(error){reject(error);}});
+    try{return await new Promise((resolve,reject)=>{try{tg.downloadFile({url:absoluteUrl,file_name},accepted=>resolve(Boolean(accepted)));}catch(error){reject(error);}});}
+    catch(error){console.warn('Telegram native download unavailable; using browser download',error);}
   }
   const response=await fetch(url);if(!response.ok)throw new Error('Не удалось подготовить PNG');
   const blob=await response.blob(),objectUrl=URL.createObjectURL(blob),link=document.createElement('a');
