@@ -60,3 +60,12 @@
 .admin-error{min-height:16px;color:#ff9eaa;font-size:11px;margin:12px 2px 0;}
 .admin-footer{text-align:center;color:#797d91;font-size:9px;margin:5px 0;}
 @media(min-width:520px){.admin-stats{grid-template-columns:repeat(4,minmax(0,1fr));}.admin-stat{min-height:112px;padding:12px;}.admin-stat strong{font-size:20px;}.admin-section{margin-top:31px;}}
+.game-menu-row{display:flex;justify-content:flex-start;margin:0 0 11px;}
+.game-menu-button{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #ffffff12;border-radius:12px;background:#222434;color:#c7bbec;font-size:11px;font-weight:700;}
+.game-menu-button:active{transform:scale(.97);}
+.app-toast{position:fixed;z-index:20;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,12px);max-width:calc(100vw - 32px);padding:11px 16px;border:1px solid #ffffff18;border-radius:14px;background:#25283a;color:#f7f7fb;box-shadow:0 8px 30px #0007;font-size:12px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;}
+.app-toast.visible{opacity:1;transform:translate(-50%,0);}
+.app-toast.failed{background:#462b3a;color:#ffd9e1;}
+.flappy-canvas{background:#91dff4;border-radius:18px;border:1px solid #ffffff20;box-shadow:0 10px 24px #0002;}
+.flap-restart:disabled{opacity:.6;}
+.export-note{margin-top:-4px;}

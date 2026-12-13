@@ -1,4 +1,4 @@
-import { launchGame } from './games/index.js';
+import { launchGame, stopActiveGame } from './games/index.js';
 const tg = window.Telegram?.WebApp;
 tg?.ready(); tg?.expand();
 const initData = tg?.initData || '';
@@ -7,11 +7,32 @@ const api = async (path, options={}) => {
   if(!res.ok) throw new Error((await res.json().catch(()=>({detail:'Ошибка'}))).detail||'Ошибка');
   return res.json();
 };
-export const saveScore = async (game_code,score) => { try { return await api('/scores',{method:'POST',body:JSON.stringify({game_code,score})}); } catch { return null; } };
+let toastTimer;
+export function showToast(message,failed=false){let el=document.querySelector('#appToast');if(!el){el=document.createElement('div');el.id='appToast';el.className='app-toast';document.body.append(el);}el.textContent=message;el.classList.toggle('failed',failed);el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),2600);}
+export async function downloadPng(dataUrl){
+  const {url,file_name}=await api('/exports/png',{method:'POST',body:JSON.stringify({data_url:dataUrl})});
+  const absoluteUrl=new URL(url,location.href).href;
+  if(typeof tg?.downloadFile==='function'){
+    return new Promise((resolve,reject)=>{try{tg.downloadFile({url:absoluteUrl,file_name},accepted=>resolve(Boolean(accepted)));}catch(error){reject(error);}});
+  }
+  const response=await fetch(url);if(!response.ok)throw new Error('Не удалось подготовить PNG');
+  const blob=await response.blob(),objectUrl=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=objectUrl;link.download=file_name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);return true;
+}
+export const saveScore = async (game_code,score) => {
+  try {
+    const result=await api('/scores',{method:'POST',body:JSON.stringify({game_code,score})});
+    const el=document.querySelector(`#record-${CSS.escape(game_code)}`);if(el)el.textContent=`Рекорд: ${result.best}`;
+    showToast(`Результат сохранён · рекорд ${result.best}`);return result;
+  } catch(error) {
+    console.error('Score save failed',game_code,score,error);
+    showToast(error.message||'Не удалось сохранить результат',true);return null;
+  }
+};
 const modal=document.querySelector('#modal'), content=document.querySelector('#modalContent');
 export function showModal(html){content.innerHTML=html;modal.classList.remove('hidden');}
-document.querySelector('#closeModal').onclick=()=>modal.classList.add('hidden');
-modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('hidden')});
+document.querySelector('#closeModal').onclick=()=>{stopActiveGame();modal.classList.add('hidden');};
+modal.addEventListener('click',e=>{if(e.target===modal){stopActiveGame();modal.classList.add('hidden');}});
 document.querySelectorAll('[data-game]').forEach(btn=>btn.onclick=()=>launchGame(btn.dataset.game,showModal,()=>modal.classList.add('hidden')));
 async function loadProfile(){
   if(!initData){document.querySelector('#hello').innerHTML='Добро пожаловать<br>в Arcade';document.querySelector('#limitText').textContent='Открой Mini App через Telegram для профиля и сохранения рекордов';return;}
