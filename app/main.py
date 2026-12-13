@@ -1,5 +1,8 @@
 from pathlib import Path
+import hmac
+import logging
 from fastapi import FastAPI, Request
+from fastapi import Header, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from telebot import types
@@ -11,6 +14,7 @@ from app.plans.service import seed_plans
 
 BASE = Path(__file__).resolve().parent.parent
 app = FastAPI(title="Arcade Telegram Mini App")
+logger = logging.getLogger(__name__)
 app.include_router(router)
 app.mount("/static", StaticFiles(directory=BASE / "frontend"), name="static")
 
@@ -19,6 +23,14 @@ app.mount("/static", StaticFiles(directory=BASE / "frontend"), name="static")
 def startup():
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db: seed_plans(db)
+    if settings.bot_token and settings.webhook_secret and settings.public_api_url.startswith("https://"):
+        from app.bot.run import bot
+        webhook_url = f"{settings.public_api_url.rstrip('/')}/telegram/webhook/{settings.webhook_secret}"
+        bot.set_webhook(url=webhook_url, secret_token=settings.webhook_secret,
+                        allowed_updates=["message", "pre_checkout_query"])
+        logger.info("Telegram webhook configured")
+    elif settings.bot_token:
+        logger.warning("Telegram bot updates are disabled: HTTPS PUBLIC_API_URL and WEBHOOK_SECRET are required")
 
 
 @app.get("/")
@@ -30,9 +42,11 @@ def admin_page(): return FileResponse(BASE / "frontend" / "admin.html")
 
 
 @app.post("/telegram/webhook/{secret}")
-async def telegram_webhook(secret: str, request: Request):
-    if not settings.webhook_secret or secret != settings.webhook_secret:
-        from fastapi import HTTPException
+async def telegram_webhook(secret: str, request: Request,
+                           x_telegram_bot_api_secret_token: str = Header(default="")):
+    if (not settings.webhook_secret
+            or not hmac.compare_digest(secret, settings.webhook_secret)
+            or not hmac.compare_digest(x_telegram_bot_api_secret_token, settings.webhook_secret)):
         raise HTTPException(403, "Invalid webhook secret")
     update = await request.json()
     from telebot.types import Update

@@ -70,7 +70,11 @@ python -m app.bot.run
 
 PRO/PREMIUM invoice использует валюту `XTR`. Укажите цены и сроки в `.env` через `PRO_PRICE_STARS`, `PREMIUM_PRICE_STARS`, `PRO_DAYS`, `PREMIUM_DAYS`; текущие тарифы создаются в SQLite при старте и затем редактируются через `/api/admin/plans/{code}`. Для polling бот сам принимает pre-checkout и successful payment.
 
-Для webhook-режима направьте Telegram updates в `https://ваш-домен/telegram/webhook/{WEBHOOK_SECRET}` и настройте `allowed_updates` на `message` и `pre_checkout_query`. Маршрут передаёт updates зарегистрированным обработчикам бота, включая pre-checkout и successful payment. Не запускайте одновременно polling и webhook на одном токене.
+Для webhook-режима задайте `PUBLIC_API_URL` и `WEBHOOK_SECRET`. При старте API автоматически зарегистрирует Telegram webhook `PUBLIC_API_URL/telegram/webhook/WEBHOOK_SECRET`, настроит `allowed_updates` на `message` и `pre_checkout_query`, а обработчик проверит Telegram secret header. Режим polling и webhook нельзя запускать одновременно на одном токене.
+
+## Render
+
+Создайте Python Web Service из репозитория. Build command: `pip install -r requirements.txt`. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Добавьте в Environment Variables `BOT_TOKEN`, `ADMIN_ID`, `WEBAPP_URL` и `PUBLIC_API_URL` (оба URL — выданный HTTPS-адрес сервиса), плюс случайный `WEBHOOK_SECRET`. Не запускайте `python -m app.bot.run` на Render вместе с webhook-режимом. Бесплатные экземпляры Render засыпают после периода простоя, а локальный SQLite-файл не является постоянным хранилищем на бесплатном плане.
 
 ## Администрирование
 
