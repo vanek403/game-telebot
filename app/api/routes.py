@@ -19,7 +19,8 @@ def me(user: User = Depends(current_user), db: Session = Depends(get_db)):
     stats = db.query(GameStatistic.game_code, func.max(GameStatistic.score)).filter_by(user_id=user.id).group_by(GameStatistic.game_code).all()
     return {"telegram_id": user.telegram_id, "username": user.username, "first_name": user.first_name,
             "plan": user.plan_code, "plan_title": plan.title if plan else "Free", "expires_at": user.plan_expires_at,
-            "limits": effective_limits(db, user), "records": dict(stats)}
+            "limits": effective_limits(db, user), "records": dict(stats),
+            "is_admin": settings.admin_id > 0 and user.telegram_id == settings.admin_id}
 
 
 @router.get("/plans")
